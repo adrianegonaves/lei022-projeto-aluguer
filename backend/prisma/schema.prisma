@@ -1,0 +1,97 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum VehicleCategory {
+  ECONOMY
+  COMPACT
+  SUV
+  VAN
+}
+
+enum VehicleStatus {
+  AVAILABLE
+  RENTED
+  MAINTENANCE
+}
+
+enum RentalStatus {
+  ACTIVE
+  COMPLETED
+}
+
+enum OutboxEventType {
+  RENTAL_CREATED
+  RENTAL_RETURNED
+}
+
+enum OutboxEventStatus {
+  PENDING
+  PROCESSED
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(USER)
+  createdAt    DateTime @default(now())
+
+  rentals Rental[]
+}
+
+model Vehicle {
+  id        Int             @id @default(autoincrement())
+  brand     String
+  model     String
+  plate     String          @unique
+  year      Int
+  category  VehicleCategory
+  dailyRate Decimal         @db.Decimal(10, 2)
+  status    VehicleStatus   @default(AVAILABLE)
+  photoUrl  String?
+  createdAt DateTime        @default(now())
+
+  rentals Rental[]
+}
+
+model Rental {
+  id         Int          @id @default(autoincrement())
+  vehicleId  Int
+  userId     Int
+  startDate  DateTime
+  endDate    DateTime
+  returnedAt DateTime?
+  totalPrice Decimal      @db.Decimal(10, 2)
+  status     RentalStatus @default(ACTIVE)
+  createdAt  DateTime     @default(now())
+
+  vehicle Vehicle       @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+  user    User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  events  OutboxEvent[]
+}
+
+model OutboxEvent {
+  id          Int               @id @default(autoincrement())
+  type        OutboxEventType
+  rentalId    Int
+  status      OutboxEventStatus @default(PENDING)
+  createdAt   DateTime          @default(now())
+  processedAt DateTime?
+
+  rental Rental @relation(fields: [rentalId], references: [id], onDelete: Restrict)
+}
+
+// Índice único parcial a criar na migration:
+// CREATE UNIQUE INDEX unique_active_rental_per_vehicle
+// ON "Rental" ("vehicleId") WHERE status = 'ACTIVE';

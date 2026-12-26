@@ -1,0 +1,453 @@
+openapi: 3.1.0
+info:
+  title: LEI022 API de aluguer de carros
+  version: 1.0.0
+  description: >
+    API REST do sistema de aluguer. Erros em application/problem+json.
+    GraphQL em /graphql, WebSocket em /ws, documentação em /docs.
+servers:
+  - url: http://localhost:3000
+    description: Ambiente local
+tags:
+  - name: auth
+  - name: vehicles
+  - name: rentals
+  - name: events
+  - name: health
+paths:
+  /api/health:
+    get:
+      tags: [health]
+      summary: Estado da API
+      responses:
+        "200":
+          description: API disponível
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+  /api/auth/register:
+    post:
+      tags: [auth]
+      summary: Registar conta USER
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AuthInput"
+      responses:
+        "201":
+          description: Conta criada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+  /api/auth/login:
+    post:
+      tags: [auth]
+      summary: Autenticar
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AuthInput"
+      responses:
+        "200":
+          description: Sessão iniciada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          $ref: "#/components/responses/Problem"
+  /api/auth/me:
+    get:
+      tags: [auth]
+      summary: Utilizador autenticado
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Perfil público
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/Problem"
+  /api/auth/logout:
+    post:
+      tags: [auth]
+      summary: Terminar sessão no cliente
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Token deve ser removido no cliente
+  /api/vehicles:
+    get:
+      tags: [vehicles]
+      summary: Listar frota
+      parameters:
+        - in: query
+          name: brand
+          schema: { type: string }
+        - in: query
+          name: model
+          schema: { type: string }
+        - in: query
+          name: category
+          schema:
+            $ref: "#/components/schemas/VehicleCategory"
+        - in: query
+          name: status
+          schema:
+            $ref: "#/components/schemas/VehicleStatus"
+        - in: query
+          name: page
+          schema: { type: integer, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 10, maximum: 50 }
+      responses:
+        "200":
+          description: Lista paginada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VehiclePage"
+    post:
+      tags: [vehicles]
+      summary: Criar veículo
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VehicleInput"
+      responses:
+        "201":
+          description: Veículo criado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Vehicle"
+        "403":
+          $ref: "#/components/responses/Problem"
+  /api/vehicles/{id}:
+    get:
+      tags: [vehicles]
+      summary: Detalhe do veículo
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Veículo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Vehicle"
+        "404":
+          $ref: "#/components/responses/Problem"
+    put:
+      tags: [vehicles]
+      summary: Atualizar veículo
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VehicleInput"
+      responses:
+        "200":
+          description: Veículo atualizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Vehicle"
+    delete:
+      tags: [vehicles]
+      summary: Apagar veículo
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "204":
+          description: Removido
+        "409":
+          $ref: "#/components/responses/Problem"
+  /api/vehicles/{id}/photo:
+    post:
+      tags: [vehicles]
+      summary: Carregar foto do veículo
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                photo:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: Veículo com photoUrl
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Vehicle"
+  /api/vehicles/{id}/rentals:
+    post:
+      tags: [rentals]
+      summary: Criar aluguer
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RentalInput"
+      responses:
+        "201":
+          description: Aluguer criado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Rental"
+        "409":
+          $ref: "#/components/responses/Problem"
+  /api/rentals:
+    get:
+      tags: [rentals]
+      summary: Listar alugueres
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: status
+          schema:
+            $ref: "#/components/schemas/RentalStatus"
+        - in: query
+          name: page
+          schema: { type: integer, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 10, maximum: 50 }
+      responses:
+        "200":
+          description: Lista paginada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RentalPage"
+  /api/rentals/{id}:
+    get:
+      tags: [rentals]
+      summary: Detalhe do aluguer
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Aluguer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Rental"
+        "404":
+          $ref: "#/components/responses/Problem"
+  /api/rentals/{id}/return:
+    post:
+      tags: [rentals]
+      summary: Devolver veículo
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Aluguer concluído
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Rental"
+  /api/events:
+    get:
+      tags: [events]
+      summary: Listar eventos assíncronos
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: status
+          schema:
+            $ref: "#/components/schemas/OutboxEventStatus"
+        - in: query
+          name: page
+          schema: { type: integer, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 10, maximum: 50 }
+      responses:
+        "200":
+          description: Lista paginada
+        "403":
+          $ref: "#/components/responses/Problem"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    Id:
+      in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+  responses:
+    Problem:
+      description: Erro
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+  schemas:
+    Problem:
+      type: object
+      required: [type, title, status, detail]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+    AuthInput:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, minLength: 8, maxLength: 72 }
+    User:
+      type: object
+      properties:
+        id: { type: integer }
+        email: { type: string }
+        role: { type: string, enum: [USER, ADMIN] }
+        createdAt: { type: string, format: date-time }
+    AuthResponse:
+      type: object
+      properties:
+        token: { type: string }
+        user:
+          $ref: "#/components/schemas/User"
+    VehicleCategory:
+      type: string
+      enum: [ECONOMY, COMPACT, SUV, VAN]
+    VehicleStatus:
+      type: string
+      enum: [AVAILABLE, RENTED, MAINTENANCE]
+    Vehicle:
+      type: object
+      properties:
+        id: { type: integer }
+        brand: { type: string }
+        model: { type: string }
+        plate: { type: string }
+        year: { type: integer }
+        category:
+          $ref: "#/components/schemas/VehicleCategory"
+        dailyRate: { type: number }
+        status:
+          $ref: "#/components/schemas/VehicleStatus"
+        photoUrl: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+    VehicleInput:
+      type: object
+      required: [brand, model, plate, year, category, dailyRate]
+      properties:
+        brand: { type: string }
+        model: { type: string }
+        plate: { type: string }
+        year: { type: integer }
+        category:
+          $ref: "#/components/schemas/VehicleCategory"
+        dailyRate: { type: number }
+        status:
+          $ref: "#/components/schemas/VehicleStatus"
+    PageMeta:
+      type: object
+      properties:
+        total: { type: integer }
+        page: { type: integer }
+        limit: { type: integer }
+        totalPages: { type: integer }
+    VehiclePage:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Vehicle"
+        meta:
+          $ref: "#/components/schemas/PageMeta"
+    RentalStatus:
+      type: string
+      enum: [ACTIVE, COMPLETED]
+    Rental:
+      type: object
+      properties:
+        id: { type: integer }
+        vehicleId: { type: integer }
+        userId: { type: integer }
+        startDate: { type: string, format: date-time }
+        endDate: { type: string, format: date-time }
+        returnedAt: { type: string, format: date-time, nullable: true }
+        totalPrice: { type: number }
+        status:
+          $ref: "#/components/schemas/RentalStatus"
+        createdAt: { type: string, format: date-time }
+    RentalInput:
+      type: object
+      required: [startDate, endDate]
+      properties:
+        startDate: { type: string, format: date-time }
+        endDate: { type: string, format: date-time }
+    RentalPage:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Rental"
+        meta:
+          $ref: "#/components/schemas/PageMeta"
+    OutboxEventStatus:
+      type: string
+      enum: [PENDING, PROCESSED]
