@@ -1,0 +1,46 @@
+{
+  "data": [
+    {
+      "id": 1,
+      "brand": "Toyota",
+      "model": "Yaris",
+      "plate": "AA-00-BB",
+      "year": 2022,
+      "category": "ECONOMY",
+      "dailyRate": 35.5,
+      "status": "AVAILABLE",
+      "photoUrl": null,
+      "createdAt": "2026-12-26T10:00:00.000Z"
+    },
+    {
+      "id": 2,
+      "brand": "Renault",
+      "model": "Captur",
+      "plate": "CC-11-DD",
+      "year": 2023,
+      "category": "SUV",
+      "dailyRate": 55,
+      "status": "RENTED",
+      "photoUrl": null,
+      "createdAt": "2026-12-26T10:00:00.000Z"
+    },
+    {
+      "id": 3,
+      "brand": "Mercedes",
+      "model": "Vito",
+      "plate": "EE-22-FF",
+      "year": 2021,
+      "category": "VAN",
+      "dailyRate": 80,
+      "status": "MAINTENANCE",
+      "photoUrl": null,
+      "createdAt": "2026-12-26T10:00:00.000Z"
+    }
+  ],
+  "meta": {
+    "total": 3,
+    "page": 1,
+    "limit": 10,
+    "totalPages": 1
+  }
+}
