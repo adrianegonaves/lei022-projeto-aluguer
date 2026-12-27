@@ -34,6 +34,50 @@ function requireUser() {
     return user;
 }
 
+function requireAdmin() {
+    const user = requireUser();
+    if (user.role !== "ADMIN") fail(403, "Forbidden", "Não tens permissão para gerir a frota.");
+    return user;
+}
+
+function readVehicleInput(body: unknown) {
+    const payload = body as {
+        brand?: string;
+        model?: string;
+        plate?: string;
+        year?: number;
+        category?: Vehicle["category"];
+        dailyRate?: number;
+        status?: Vehicle["status"];
+    };
+    const brand = payload.brand?.trim() ?? "";
+    const model = payload.model?.trim() ?? "";
+    const plate = payload.plate?.trim() ?? "";
+    const year = Number(payload.year);
+    const dailyRate = Number(payload.dailyRate);
+    const category = payload.category;
+    const status = payload.status ?? "AVAILABLE";
+    const maxYear = new Date().getFullYear() + 1;
+
+    if (!brand || !model || !plate || !category) {
+        fail(400, "Bad Request", "Marca, modelo, matrícula e categoria são obrigatórios.");
+    }
+    if (!Number.isInteger(year) || year < 1990 || year > maxYear) {
+        fail(400, "Bad Request", `O ano tem de estar entre 1990 e ${maxYear}.`);
+    }
+    if (!(dailyRate > 0)) {
+        fail(400, "Bad Request", "O preço por dia tem de ser maior do que 0.");
+    }
+    if (!["ECONOMY", "COMPACT", "SUV", "VAN"].includes(category)) {
+        fail(400, "Bad Request", "Categoria inválida.");
+    }
+    if (!["AVAILABLE", "RENTED", "MAINTENANCE"].includes(status)) {
+        fail(400, "Bad Request", "Estado inválido.");
+    }
+
+    return { brand, model, plate, year, category, dailyRate, status };
+}
+
 export async function mockRequest<T>(method: string, path: string, body?: unknown): Promise<T> {
     await new Promise((resolve) => setTimeout(resolve, 200));
 
@@ -74,6 +118,65 @@ export async function mockRequest<T>(method: string, path: string, body?: unknow
     if (method === "GET" && vehicleMatch) {
         const vehicle = vehicles.data.find((item) => item.id === Number(vehicleMatch[1]));
         if (!vehicle) notFound("Veículo não encontrado.");
+        return vehicle as T;
+    }
+
+    if (method === "POST" && pathname === "/api/vehicles") {
+        requireAdmin();
+        const input = readVehicleInput(body);
+        if (vehicles.data.some((item) => item.plate === input.plate)) {
+            fail(409, "Conflict", "Esta matrícula já está registada.");
+        }
+        const vehicle: Vehicle = {
+            id: Math.max(0, ...vehicles.data.map((item) => item.id)) + 1,
+            ...input,
+            photoUrl: null,
+            createdAt: new Date().toISOString(),
+        };
+        vehicles.data.push(vehicle);
+        return vehicle as T;
+    }
+
+    if (method === "PUT" && vehicleMatch) {
+        requireAdmin();
+        const vehicle = vehicles.data.find((item) => item.id === Number(vehicleMatch[1]));
+        if (!vehicle) notFound("Veículo não encontrado.");
+        const input = readVehicleInput(body);
+        if (vehicles.data.some((item) => item.plate === input.plate && item.id !== vehicle.id)) {
+            fail(409, "Conflict", "Esta matrícula já está registada.");
+        }
+        Object.assign(vehicle, input);
+        return vehicle as T;
+    }
+
+    if (method === "DELETE" && vehicleMatch) {
+        requireAdmin();
+        const id = Number(vehicleMatch[1]);
+        const index = vehicles.data.findIndex((item) => item.id === id);
+        if (index === -1) notFound("Veículo não encontrado.");
+        if (rentals.data.some((item) => item.vehicleId === id)) {
+            fail(409, "Conflict", "Este veículo tem histórico de alugueres.");
+        }
+        vehicles.data.splice(index, 1);
+        return undefined as T;
+    }
+
+    const photoMatch = pathname.match(/^\/api\/vehicles\/(\d+)\/photo$/);
+    if (method === "POST" && photoMatch) {
+        requireAdmin();
+        const vehicle = vehicles.data.find((item) => item.id === Number(photoMatch[1]));
+        if (!vehicle) notFound("Veículo não encontrado.");
+        if (!(body instanceof FormData)) {
+            fail(400, "Bad Request", "A foto tem de ser enviada em multipart.");
+        }
+        const file = body.get("photo");
+        if (!(file instanceof File)) {
+            fail(400, "Bad Request", "O campo photo é obrigatório.");
+        }
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 2 * 1024 * 1024) {
+            fail(400, "Bad Request", "A foto tem de ser jpeg, png ou webp e ter no máximo 2MB.");
+        }
+        vehicle.photoUrl = URL.createObjectURL(file);
         return vehicle as T;
     }
 

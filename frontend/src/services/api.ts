@@ -51,7 +51,11 @@ async function send<T>(path: string, init?: RequestInit): Promise<T> {
   if (useMocks) {
     try {
       const parsedBody =
-        typeof init?.body === "string" ? JSON.parse(init.body) : undefined;
+        typeof init?.body === "string"
+          ? JSON.parse(init.body)
+          : init?.body instanceof FormData
+            ? init.body
+            : undefined;
       return await mockRequest<T>(init?.method ?? "GET", path, parsedBody);
     } catch (error) {
       const mockError = error as { status?: number; title?: string; detail?: string };
@@ -64,6 +68,13 @@ async function send<T>(path: string, init?: RequestInit): Promise<T> {
   }
 
   return request(path, init).then(parse<T>);
+}
+
+export function apiUpload<T>(path: string, body: FormData): Promise<T> {
+  return send<T>(path, {
+    method: "POST",
+    body,
+  });
 }
 
 export function apiGet<T>(path: string): Promise<T> {
