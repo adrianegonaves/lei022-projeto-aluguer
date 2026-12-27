@@ -50,7 +50,9 @@ async function parse<T>(response: Response): Promise<T> {
 async function send<T>(path: string, init?: RequestInit): Promise<T> {
   if (useMocks) {
     try {
-      return await mockRequest<T>(init?.method ?? "GET", path);
+      const parsedBody =
+        typeof init?.body === "string" ? JSON.parse(init.body) : undefined;
+      return await mockRequest<T>(init?.method ?? "GET", path, parsedBody);
     } catch (error) {
       const mockError = error as { status?: number; title?: string; detail?: string };
       throw new ApiError(
