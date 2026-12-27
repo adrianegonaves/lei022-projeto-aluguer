@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Ícone de aluguel de carros">
+  
+  <rect width="64" height="64" rx="16" fill="#2563EB" />
+
+  
+  <path d="M19.5 29L22.8 19.8C23.6 17.5 25.8 16 28.2 16H35.8C38.2 16 40.4 17.5 41.2 19.8L44.5 29" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+
+  
+  <path d="M13 28L16.5 29" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" />
+  <path d="M47.5 29L51 28" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" />
+
+  
+  <path d="M15 33C15 30.79 16.79 29 19 29H45C47.21 29 49 30.79 49 33V42C49 43.1 48.1 44 47 44H17C15.9 44 15 43.1 15 42V33Z" fill="#FFFFFF" />
+
+  
+  <circle cx="21" cy="36.5" r="2.75" fill="#2563EB" />
+  <circle cx="43" cy="36.5" r="2.75" fill="#2563EB" />
+
+  
+  <rect x="27" y="35" width="10" height="3" rx="1.5" fill="#2563EB" />
+
+  
+  <rect x="17" y="43" width="7.5" height="6" rx="2.5" fill="#FFFFFF" />
+  <rect x="39.5" y="43" width="7.5" height="6" rx="2.5" fill="#FFFFFF" />
+</svg>

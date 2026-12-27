@@ -1,0 +1,21 @@
+{
+  "data": [
+    {
+      "id": 10,
+      "vehicleId": 2,
+      "userId": 2,
+      "startDate": "2026-12-27T10:00:00.000Z",
+      "endDate": "2026-12-30T10:00:00.000Z",
+      "returnedAt": null,
+      "totalPrice": 165,
+      "status": "ACTIVE",
+      "createdAt": "2026-12-26T18:00:00.000Z"
+    }
+  ],
+  "meta": {
+    "total": 1,
+    "page": 1,
+    "limit": 10,
+    "totalPages": 1
+  }
+}

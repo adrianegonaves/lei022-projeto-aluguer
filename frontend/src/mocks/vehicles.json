@@ -1,0 +1,154 @@
+{
+  "data": [
+    {
+      "id": 1,
+      "brand": "Toyota",
+      "model": "Yaris",
+      "plate": "AA-00-BB",
+      "year": 2022,
+      "category": "ECONOMY",
+      "dailyRate": 35.5,
+      "status": "AVAILABLE",
+      "photoUrl": null,
+      "createdAt": "2026-12-26T10:00:00.000Z"
+    },
+    {
+      "id": 2,
+      "brand": "Renault",
+      "model": "Captur",
+      "plate": "CC-11-DD",
+      "year": 2023,
+      "category": "SUV",
+      "dailyRate": 55,
+      "status": "RENTED",
+      "photoUrl": null,
+      "createdAt": "2026-12-26T10:00:00.000Z"
+    },
+    {
+      "id": 3,
+      "brand": "Mercedes",
+      "model": "Vito",
+      "plate": "EE-22-FF",
+      "year": 2021,
+      "category": "VAN",
+      "dailyRate": 80,
+      "status": "MAINTENANCE",
+      "photoUrl": null,
+      "createdAt": "2026-12-26T10:00:00.000Z"
+    },
+    {
+      "id": 4,
+      "brand": "Peugeot",
+      "model": "208",
+      "plate": "GG-33-HH",
+      "year": 2024,
+      "category": "COMPACT",
+      "dailyRate": 42,
+      "status": "AVAILABLE",
+      "photoUrl": null,
+      "createdAt": "2026-12-26T10:00:00.000Z"
+    },
+    {
+      "id": 5,
+      "brand": "Volkswagen",
+      "model": "Golf",
+      "plate": "HH-44-II",
+      "year": 2022,
+      "category": "COMPACT",
+      "dailyRate": 45,
+      "status": "AVAILABLE",
+      "photoUrl": null,
+      "createdAt": "2026-12-26T10:00:00.000Z"
+    },
+    {
+      "id": 6,
+      "brand": "Volkswagen",
+      "model": "Golf",
+      "plate": "HH-44-II",
+      "year": 2022,
+      "category": "COMPACT",
+      "dailyRate": 45,
+      "status": "AVAILABLE",
+      "photoUrl": null,
+      "createdAt": "2026-12-26T10:00:00.000Z"
+    },
+    {
+      "id": 7,
+      "brand": "Volkswagen",
+      "model": "Golf",
+      "plate": "HH-44-II",
+      "year": 2022,
+      "category": "COMPACT",
+      "dailyRate": 45,
+      "status": "AVAILABLE",
+      "photoUrl": null,
+      "createdAt": "2026-12-26T10:00:00.000Z"
+    },
+    {
+      "id": 8,
+      "brand": "Volkswagen",
+      "model": "Golf",
+      "plate": "HH-44-II",
+      "year": 2022,
+      "category": "COMPACT",
+      "dailyRate": 45,
+      "status": "AVAILABLE",
+      "photoUrl": null,
+      "createdAt": "2026-12-26T10:00:00.000Z"
+    },
+    {
+      "id": 9,
+      "brand": "Volkswagen",
+      "model": "Golf",
+      "plate": "HH-44-II",
+      "year": 2022,
+      "category": "COMPACT",
+      "dailyRate": 45,
+      "status": "AVAILABLE",
+      "photoUrl": null,
+      "createdAt": "2026-12-26T10:00:00.000Z"
+    },
+    {
+      "id": 10,
+      "brand": "Volkswagen",
+      "model": "Golf",
+      "plate": "HH-44-II",
+      "year": 2022,
+      "category": "COMPACT",
+      "dailyRate": 45,
+      "status": "AVAILABLE",
+      "photoUrl": null,
+      "createdAt": "2026-12-26T10:00:00.000Z"
+    },
+    {
+      "id": 11,
+      "brand": "Volkswagen",
+      "model": "Golf",
+      "plate": "HH-44-II",
+      "year": 2022,
+      "category": "COMPACT",
+      "dailyRate": 45,
+      "status": "AVAILABLE",
+      "photoUrl": null,
+      "createdAt": "2026-12-26T10:00:00.000Z"
+    },
+    {
+      "id": 12,
+      "brand": "Volkswagen",
+      "model": "Golf",
+      "plate": "HH-44-II",
+      "year": 2022,
+      "category": "COMPACT",
+      "dailyRate": 45,
+      "status": "AVAILABLE",
+      "photoUrl": null,
+      "createdAt": "2026-12-26T10:00:00.000Z"
+    }
+  ],
+  "meta": {
+    "total": 3,
+    "page": 1,
+    "limit": 10,
+    "totalPages": 1
+  }
+}

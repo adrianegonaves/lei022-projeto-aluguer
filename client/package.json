@@ -1,0 +1,17 @@
+{
+  "name": "lei022-aluguer-client",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "login": "node --env-file=.env src/cli.js login",
+    "list": "node --env-file=.env src/cli.js list",
+    "rent": "node --env-file=.env src/cli.js rent"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "private": true
+}
