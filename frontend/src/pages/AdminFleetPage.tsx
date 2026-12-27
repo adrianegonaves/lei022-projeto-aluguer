@@ -6,6 +6,7 @@ import { ApiError, apiDelete, apiGet, apiPost, apiPut, apiUpload } from "../serv
 import type { Paginated, Vehicle, VehicleCategory, VehicleStatus } from "../types/contract";
 import { useFleetUpdates } from "../hooks/useFleetUpdates";
 
+const LIMIT = 10;
 const selectClass = "h-10 w-full rounded-lg border px-3 border-slate-300 bg-white";
 
 const categoryLabel: Record<VehicleCategory, string> = {
@@ -37,8 +38,6 @@ function validateForm(form: VehicleForm) {
     const year = Number(form.year);
     const dailyRate = Number(form.dailyRate);
     const maxYear = new Date().getFullYear() + 1;
-
-
 
     if (!form.brand.trim() || !form.model.trim() || !form.plate.trim()) {
         return "Marca, modelo e matrícula são obrigatórios.";
@@ -144,7 +143,12 @@ export function AdminFleetPage() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [formError, setFormError] = useState("");
+    const [listError, setListError] = useState("");
     const [reload, setReload] = useState(0);
+    const [page, setPage] = useState(1);
+    const [totalPages, setTotalPages] = useState(1);
+    const [creating, setCreating] = useState(false);
+    const [savingCreate, setSavingCreate] = useState(false);
     const [pendingDelete, setPendingDelete] = useState<Vehicle | null>(null);
     const [deleting, setDeleting] = useState(false);
     const [editingId, setEditingId] = useState<number | null>(null);
@@ -166,25 +170,44 @@ export function AdminFleetPage() {
         setLoading(true);
         setError(null);
 
-        apiGet<Paginated<Vehicle>>("/api/vehicles?page=1&limit=50")
-            .then((response) => setVehicles(response.data))
+        apiGet<Paginated<Vehicle>>(`/api/vehicles?page=${page}&limit=${LIMIT}`)
+            .then((response) => {
+                setVehicles(response.data);
+                setTotalPages(response.meta.totalPages);
+            })
             .catch((err: unknown) => {
                 setVehicles([]);
+                setTotalPages(0);
                 setError(err instanceof ApiError ? err.message : "O pedido falhou.");
             })
             .finally(() => setLoading(false));
-    }, [reload]);
+    }, [page, reload]);
 
     useEffect(() => {
-        if (editingId === null) return;
+        if (!creating && editingId === null) return;
 
         function onKey(event: KeyboardEvent) {
-            if (event.key === "Escape" && !savingEdit) cancelEdit();
+            if (event.key !== "Escape") return;
+            if (creating && !savingCreate) cancelCreate();
+            if (editingId !== null && !savingEdit) cancelEdit();
         }
 
         window.addEventListener("keydown", onKey);
         return () => window.removeEventListener("keydown", onKey);
-    }, [editingId, savingEdit]);
+    }, [creating, editingId, savingCreate, savingEdit]);
+
+    function startCreate() {
+        setForm(emptyForm);
+        setFormError("");
+        setCreating(true);
+    }
+
+    function cancelCreate() {
+        if (savingCreate) return;
+        setCreating(false);
+        setForm(emptyForm);
+        setFormError("");
+    }
 
     function startEdit(vehicle: Vehicle) {
         setEditingId(vehicle.id);
@@ -216,12 +239,16 @@ export function AdminFleetPage() {
         }
 
         setFormError("");
+        setSavingCreate(true);
         try {
             await apiPost("/api/vehicles", toPayload(form));
+            setCreating(false);
             setForm(emptyForm);
             setReload((current) => current + 1);
         } catch (err) {
             setFormError(err instanceof ApiError ? err.message : "Não foi possível guardar o veículo.");
+        } finally {
+            setSavingCreate(false);
         }
     }
 
@@ -250,14 +277,14 @@ export function AdminFleetPage() {
     }
 
     async function onPhoto(vehicleId: number, file: File) {
-        setFormError("");
+        setListError("");
         const data = new FormData();
         data.append("photo", file);
         try {
             await apiUpload(`/api/vehicles/${vehicleId}/photo`, data);
             setReload((current) => current + 1);
         } catch (err) {
-            setFormError(err instanceof ApiError ? err.message : "Não foi possível carregar a foto.");
+            setListError(err instanceof ApiError ? err.message : "Não foi possível carregar a foto.");
         }
     }
 
@@ -265,13 +292,17 @@ export function AdminFleetPage() {
         if (!pendingDelete) return;
 
         setDeleting(true);
-        setFormError("");
+        setListError("");
         try {
             await apiDelete(`/api/vehicles/${pendingDelete.id}`);
             setPendingDelete(null);
-            setReload((current) => current + 1);
+            if (vehicles.length === 1 && page > 1) {
+                setPage(page - 1);
+            } else {
+                setReload((current) => current + 1);
+            }
         } catch (err) {
-            setFormError(err instanceof ApiError ? err.message : "Não foi possível apagar o veículo.");
+            setListError(err instanceof ApiError ? err.message : "Não foi possível apagar o veículo.");
             setPendingDelete(null);
         } finally {
             setDeleting(false);
@@ -280,27 +311,20 @@ export function AdminFleetPage() {
 
     return (
         <section>
-            <PageTitle>Gerir frota</PageTitle>
-
-            <form
-                onSubmit={onCreate}
-                className="mt-6 grid gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-2"
-            >
-                <VehicleFields prefix="create" form={form} onChange={setForm} />
-                {formError && (
-                    <div className="sm:col-span-2">
-                        <ErrorNotice message={formError} />
-                    </div>
-                )}
-                <div className="flex items-end gap-2 sm:col-span-2">
-                    <button type="submit" className="h-10 rounded-lg bg-blue-600 px-4 text-sm text-white">
-                        Criar
-                    </button>
-                </div>
-            </form>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+                <PageTitle>Gerir frota</PageTitle>
+                <button
+                    type="button"
+                    className="h-10 rounded-lg bg-blue-600 px-4 text-sm text-white"
+                    onClick={startCreate}
+                >
+                    Criar
+                </button>
+            </div>
 
             {loading && <Loading />}
             {error && <ErrorNotice message={error} onRetry={() => setReload((current) => current + 1)} />}
+            {listError && <ErrorNotice message={listError} />}
             {!loading && !error && vehicles.length === 0 && <Empty>Não há veículos para gerir.</Empty>}
 
             {!loading && !error && vehicles.length > 0 && (
@@ -346,6 +370,74 @@ export function AdminFleetPage() {
                         </li>
                     ))}
                 </ul>
+            )}
+
+            {!loading && !error && vehicles.length > 0 && (
+                <nav className="mt-8 flex flex-wrap items-center justify-center gap-4" aria-label="Paginação">
+                    <button
+                        type="button"
+                        className="h-10 rounded-lg border border-slate-300 px-4 text-sm disabled:opacity-50"
+                        disabled={page <= 1}
+                        onClick={() => setPage(page - 1)}
+                    >
+                        Anterior
+                    </button>
+                    <span className="text-sm text-slate-600">
+                        Página {page} de {Math.max(1, totalPages)}
+                    </span>
+                    <button
+                        type="button"
+                        className="h-10 rounded-lg border border-slate-300 px-4 text-sm disabled:opacity-50"
+                        disabled={page >= totalPages}
+                        onClick={() => setPage(page + 1)}
+                    >
+                        Seguinte
+                    </button>
+                </nav>
+            )}
+
+            {creating && (
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 px-4"
+                    onClick={cancelCreate}
+                >
+                    <div
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="create-vehicle-title"
+                        className="w-full max-w-lg rounded-xl border border-slate-200 bg-white p-5"
+                        onClick={(event) => event.stopPropagation()}
+                    >
+                        <h2 id="create-vehicle-title" className="text-2xl text-stone-900">
+                            Criar veículo
+                        </h2>
+                        <form onSubmit={onCreate} className="mt-4 grid gap-3 sm:grid-cols-2">
+                            <VehicleFields prefix="create" form={form} onChange={setForm} />
+                            {formError && (
+                                <div className="sm:col-span-2">
+                                    <ErrorNotice message={formError} />
+                                </div>
+                            )}
+                            <div className="flex justify-end gap-2 sm:col-span-2">
+                                <button
+                                    type="button"
+                                    className="h-10 rounded-lg border border-slate-300 bg-white px-4 text-sm disabled:opacity-60"
+                                    onClick={cancelCreate}
+                                    disabled={savingCreate}
+                                >
+                                    Cancelar
+                                </button>
+                                <button
+                                    type="submit"
+                                    className="h-10 rounded-lg bg-blue-600 px-4 text-sm text-white disabled:opacity-60"
+                                    disabled={savingCreate}
+                                >
+                                    Criar
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
             )}
 
             {editingId !== null && (

@@ -65,7 +65,7 @@ export function AppNav({
             to="/entrar"
             className="inline-flex h-8 items-center rounded-lg bg-blue-600 px-3 text-sm text-white"
           >
-            Entrar
+            Iniciar sessão
           </NavLink>
         )}
       </nav>

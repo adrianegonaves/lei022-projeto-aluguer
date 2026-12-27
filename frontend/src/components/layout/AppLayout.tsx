@@ -3,6 +3,7 @@ import { Outlet } from "react-router";
 import { getUser } from "../../services/session";
 import type { User } from "../../types/contract";
 import { AppNav } from "../appNav/AppNav";
+import { AppFooter } from "../appFooter/AppFooter";
 
 export type SessionContext = {
   user: User | null;
@@ -20,6 +21,7 @@ export function AppLayout() {
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-8">
         <Outlet context={{ user, setUser } satisfies SessionContext} />
       </main>
+      <AppFooter user={user} />
     </div>
   );
 }
