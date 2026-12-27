@@ -39,7 +39,29 @@ export async function mockRequest<T>(method: string, path: string, body?: unknow
     }
 
     if (method === "GET" && pathname === "/api/vehicles") {
-        return vehicles as T;
+        const brand = url.searchParams.get("brand")?.trim().toLowerCase() ?? "";
+        const model = url.searchParams.get("model")?.trim().toLowerCase() ?? "";
+        const category = url.searchParams.get("category")?.trim() ?? "";
+        const status = url.searchParams.get("status")?.trim() ?? "";
+        const page = Math.max(1, Number(url.searchParams.get("page") ?? "1") || 1);
+        const limit = Math.min(50, Math.max(1, Number(url.searchParams.get("limit") ?? "10") || 10));
+
+        const filtered = vehicles.data.filter((item) => {
+            if (brand && !item.brand.toLowerCase().includes(brand)) return false;
+            if (model && !item.model.toLowerCase().includes(model)) return false;
+            if (category && item.category !== category) return false;
+            if (status && item.status !== status) return false;
+            return true;
+        });
+
+        const total = filtered.length;
+        const totalPages = total === 0 ? 0 : Math.ceil(total / limit);
+        const start = (page - 1) * limit;
+
+        return {
+            data: filtered.slice(start, start + limit),
+            meta: { total, page, limit, totalPages },
+        } as T;
     }
 
     const vehicleMatch = pathname.match(/^\/api\/vehicles\/(\d+)$/);
