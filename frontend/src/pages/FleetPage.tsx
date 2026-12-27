@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router";
 import { Field } from "../components/field/Field";
 import { Empty, ErrorNotice, Loading, PageTitle } from "../components/notice/Notice";
@@ -9,6 +9,7 @@ import type {
   VehicleCategory,
   VehicleStatus,
 } from "../types/contract";
+import { useFleetUpdates } from "../hooks/useFleetUpdates";
 
 const LIMIT = 10;
 const selectClass = "h-10 w-full rounded-lg border px-3 border-slate-300 bg-white";
@@ -61,6 +62,17 @@ export function FleetPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reload, setReload] = useState(0);
+
+  const onFleetUpdated = useCallback((event: { vehicleId: number; status: Vehicle["status"] }) => {
+    setVehicles((current) =>
+      current.map((vehicle) =>
+        vehicle.id === event.vehicleId ? { ...vehicle, status: event.status } : vehicle,
+      ),
+    );
+  }, []);
+
+  useFleetUpdates(onFleetUpdated);
+
 
   useEffect(() => {
     setDraft(filtersFromParams(searchParams));

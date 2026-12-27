@@ -1,10 +1,11 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link, useOutletContext, useParams } from "react-router";
 import { Field } from "../components/field/Field";
 import { Empty, ErrorNotice, Loading, PageTitle } from "../components/notice/Notice";
 import type { SessionContext } from "../components/layout/AppLayout";
 import { ApiError, apiGet, apiPost } from "../services/api";
 import type { Rental, Vehicle, VehicleCategory, VehicleStatus } from "../types/contract";
+import { useFleetUpdates } from "../hooks/useFleetUpdates";
 
 const categoryLabel: Record<VehicleCategory, string> = {
     ECONOMY: "Económico",
@@ -32,6 +33,14 @@ export function VehiclePage() {
     const [rentError, setRentError] = useState("");
     const [rentSuccess, setRentSuccess] = useState("");
     const [sending, setSending] = useState(false);
+
+    const onFleetUpdated = useCallback((event: { vehicleId: number; status: Vehicle["status"] }) => {
+        setVehicle((current) =>
+            current && current.id === event.vehicleId ? { ...current, status: event.status } : current,
+        );
+    }, []);
+
+    useFleetUpdates(onFleetUpdated);
 
     useEffect(() => {
         if (!id) return;

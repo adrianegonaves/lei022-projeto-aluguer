@@ -2,6 +2,7 @@ import rentalsMock from "./rentals.json";
 import vehiclesMock from "./vehicles.json";
 import { getToken, getUser } from "../services/session";
 import type { Paginated, Rental, Role, User, Vehicle } from "../types/contract";
+import { emitFleetUpdated } from "./fleetChannel";
 
 const vehicles = structuredClone(vehiclesMock) as Paginated<Vehicle>;
 const rentals = structuredClone(rentalsMock) as Paginated<Rental>;
@@ -236,6 +237,7 @@ export async function mockRequest<T>(method: string, path: string, body?: unknow
 
         rentals.data.push(rental);
         vehicle.status = "RENTED";
+        emitFleetUpdated(vehicle.id, "RENTED");
         return rental as T;
     }
 
@@ -252,6 +254,7 @@ export async function mockRequest<T>(method: string, path: string, body?: unknow
 
         const vehicle = vehicles.data.find((item) => item.id === rental.vehicleId);
         if (vehicle && vehicle.status !== "MAINTENANCE") vehicle.status = "AVAILABLE";
+        if (vehicle) emitFleetUpdated(vehicle.id, vehicle.status);
 
         return rental as T;
     }
