@@ -31,7 +31,14 @@ export function serializeRental(rental) {
   };
 }
 
+const BASE_URL = process.env.API_URL || `http://localhost:${process.env.PORT || 3000}`;
+
 export function serializeVehicle(vehicle) {
+  const photoUrl =
+    vehicle.photoUrl && vehicle.photoUrl.startsWith('/')
+      ? `${BASE_URL}${vehicle.photoUrl}`
+      : vehicle.photoUrl;
+
   const base = {
     id: vehicle.id,
     brand: vehicle.brand,
@@ -41,7 +48,7 @@ export function serializeVehicle(vehicle) {
     category: vehicle.category,
     dailyRate: Number(vehicle.dailyRate),
     status: vehicle.status,
-    photoUrl: vehicle.photoUrl,
+    photoUrl,
     createdAt: vehicle.createdAt,
   };
 
