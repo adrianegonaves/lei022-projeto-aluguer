@@ -20,6 +20,22 @@ const statusLabel: Record<VehicleStatus, string> = {
     MAINTENANCE: "Manutenção",
 };
 
+function toIsoDate(date: Date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+}
+
+function addDays(isoDate: string, days: number) {
+    const [year, month, day] = isoDate.split("-").map(Number);
+    const date = new Date(year, month - 1, day);
+    date.setDate(date.getDate() + days);
+    return toIsoDate(date);
+}
+
+const today = () => toIsoDate(new Date());
+
 export function VehiclePage() {
     const { id } = useParams();
     const { user } = useOutletContext<SessionContext>();
@@ -72,6 +88,10 @@ export function VehiclePage() {
 
         if (!startDate || !endDate) {
             setRentError("Indica a data de início e a data de fim.");
+            return;
+        }
+        if (startDate < today()) {
+            setRentError("A data de início tem de ser hoje ou um dia seguinte.");
             return;
         }
         if (endDate <= startDate) {
@@ -199,13 +219,19 @@ export function VehiclePage() {
                             id="startDate"
                             label="Data de início"
                             type="date"
+                            min={today()}
                             value={startDate}
-                            onChange={(event) => setStartDate(event.target.value)}
+                            onChange={(event) => {
+                                const nextStart = event.target.value;
+                                setStartDate(nextStart);
+                                if (endDate && endDate <= nextStart) setEndDate("");
+                            }}
                         />
                         <Field
                             id="endDate"
                             label="Data de fim"
                             type="date"
+                            min={startDate ? addDays(startDate, 1) : addDays(today(), 1)}
                             value={endDate}
                             onChange={(event) => setEndDate(event.target.value)}
                         />
