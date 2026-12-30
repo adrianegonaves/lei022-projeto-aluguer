@@ -1,0 +1,21 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/api/rentals/{{rentalId}}/return'
+order: 9000
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{userToken}}'
+headers:
+  - key: Content-Type
+    value: 'application/json'
+body:
+  type: json
+  content: |-
+    {}
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('devolver outra vez devolve 409', () => pm.response.to.have.status(409));

@@ -40,7 +40,7 @@ No frontend, `VITE_API_URL=http://localhost:3000` e os pedidos usam caminhos `/a
 ### User
 
 ```json
-{ "id": 1, "email": "alice@rentacar.pt", "role": "USER", "createdAt": "2026-12-26T10:00:00.000Z" }
+{ "id": 1, "email": "adriane@rentacar.pt", "role": "USER", "createdAt": "2026-12-26T10:00:00.000Z" }
 ```
 
 ### Vehicle
@@ -203,7 +203,7 @@ Subscribe é público e só de leitura.
 ## Contas de demonstração
 
 - `admin@rentacar.pt` / `Admin123!` / `ADMIN`
-- `alice@rentacar.pt` / `UserA123!` / `USER`
+- `adriane@rentacar.pt` / `UserA123!` / `USER`
 - `bruno@rentacar.pt` / `UserB123!` / `USER`
 
 ## Cliente independente

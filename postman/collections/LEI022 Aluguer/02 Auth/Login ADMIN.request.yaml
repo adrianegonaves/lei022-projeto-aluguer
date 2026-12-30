@@ -1,0 +1,24 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/api/auth/login'
+order: 7000
+auth:
+  type: noauth
+headers:
+  - key: Content-Type
+    value: 'application/json'
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{admin_email}}",
+      "password": "{{admin_password}}"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('login ADMIN devolve 200', () => pm.response.to.have.status(200));
+      const body = pm.response.json();
+      pm.collectionVariables.set('adminToken', body.token);
+      pm.test('admin tem role ADMIN', () => pm.expect(body.user.role).to.eql('ADMIN'));

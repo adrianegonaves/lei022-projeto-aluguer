@@ -1,0 +1,28 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/api/auth/login'
+order: 5000
+auth:
+  type: noauth
+headers:
+  - key: Content-Type
+    value: 'application/json'
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{user_email}}",
+      "password": "{{user_password}}"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('login USER devolve 200', () => pm.response.to.have.status(200));
+      const body = pm.response.json();
+      pm.collectionVariables.set('userToken', body.token);
+      pm.collectionVariables.set('userId', String(body.user.id));
+      pm.test('login nao devolve hash', () => {
+        pm.expect(body.user.role).to.eql('USER');
+        pm.expect(body.user).to.not.have.property('passwordHash');
+      });

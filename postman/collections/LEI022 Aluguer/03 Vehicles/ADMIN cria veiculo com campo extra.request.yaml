@@ -1,0 +1,29 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/api/vehicles'
+order: 5000
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{adminToken}}'
+headers:
+  - key: Content-Type
+    value: 'application/json'
+body:
+  type: json
+  content: |-
+    {
+      "brand": "Seat",
+      "model": "Ibiza",
+      "plate": "TX{{runId}}",
+      "year": 2023,
+      "category": "COMPACT",
+      "dailyRate": 40,
+      "hack": true
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('campo extra devolve 400', () => pm.response.to.have.status(400));

@@ -1,0 +1,24 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/api/vehicles/{{vehicleId}}/rentals'
+order: 4000
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{userBToken}}'
+headers:
+  - key: Content-Type
+    value: 'application/json'
+body:
+  type: json
+  content: |-
+    {
+      "startDate": "2026-12-30T10:00:00.000Z",
+      "endDate": "2027-01-02T10:00:00.000Z"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('segundo aluguer do mesmo veiculo devolve 409', () => pm.response.to.have.status(409));

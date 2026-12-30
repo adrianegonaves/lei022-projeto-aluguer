@@ -1,0 +1,14 @@
+$kind: http-request
+method: DELETE
+url: '{{base_url}}/api/vehicles/{{vehicleId}}'
+order: 3000
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{adminToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('apagar veiculo com historico devolve 409', () => pm.response.to.have.status(409));

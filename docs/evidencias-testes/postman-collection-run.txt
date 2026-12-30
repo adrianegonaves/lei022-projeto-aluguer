@@ -1,0 +1,236 @@
+No authorization data found. Please use the `postman login` command.
+Refer:https://learning.postman.com/docs/postman-cli/postman-cli-options/#postman-login
+
+Running your collection...
+postman
+
+LEI022 Aluguer
+
+Folder 01 Health
+Sub-folder Health
+
+  GET http://localhost:3001/api/health [200 OK, 397 B, 6 ms]
+  Pass  health devolve 200
+  Pass  health devolve status ok
+
+Folder 02 Auth
+Sub-folder Registo password curta
+
+  POST http://localhost:3001/api/auth/register [400 Bad Request, 529 B, 1 ms]
+  Pass  password curta devolve 400
+  Pass  erro em problem+json
+
+Sub-folder Registo valido
+
+  POST http://localhost:3001/api/auth/register [201 Created, 670 B, 58 ms]
+  Pass  registo devolve 201
+  Pass  registo devolve token e user sem hash
+
+Sub-folder Registo email duplicado
+
+  POST http://localhost:3001/api/auth/register [409 Conflict, 494 B, 2 ms]
+  Pass  email duplicado devolve 409
+
+Sub-folder Login invalido
+
+  POST http://localhost:3001/api/auth/login [401 Unauthorized, 494 B, 51 ms]
+  Pass  login invalido devolve 401
+  Pass  nao revela se o email existe
+
+Sub-folder Login USER
+
+  POST http://localhost:3001/api/auth/login [200 OK, 651 B, 54 ms]
+  Pass  login USER devolve 200
+  Pass  login nao devolve hash
+
+Sub-folder Login USER B
+
+  POST http://localhost:3001/api/auth/login [200 OK, 651 B, 52 ms]
+  Pass  login USER B devolve 200
+
+Sub-folder Login ADMIN
+
+  POST http://localhost:3001/api/auth/login [200 OK, 654 B, 52 ms]
+  Pass  login ADMIN devolve 200
+  Pass  admin tem role ADMIN
+
+Sub-folder Me sem token
+
+  GET http://localhost:3001/api/auth/me [401 Unauthorized, 505 B, 720 us]
+  Pass  me sem token devolve 401
+
+Sub-folder Me autenticado
+
+  GET http://localhost:3001/api/auth/me [200 OK, 472 B, 2 ms]
+  Pass  me autenticado devolve 200
+  Pass  me nao devolve hash
+
+Sub-folder Logout
+
+  POST http://localhost:3001/api/auth/logout [200 OK, 415 B, 654 us]
+  Pass  logout devolve 200
+
+Folder 03 Vehicles
+Sub-folder Listar frota publica
+
+  GET http://localhost:3001/api/vehicles?page=1&limit=10 [200 OK, 1.36 KB, 3 ms]
+  Pass  listagem publica devolve 200
+  Pass  listagem e paginada
+
+Sub-folder Detalhe veiculo inexistente
+
+  GET http://localhost:3001/api/vehicles/999999 [404 Not Found, 490 B, 2 ms]
+  Pass  veiculo inexistente devolve 404
+
+Sub-folder USER nao cria veiculo
+
+  POST http://localhost:3001/api/vehicles [403 Forbidden, 501 B, 768 us]
+  Pass  USER a criar veiculo devolve 403
+
+Sub-folder ADMIN cria veiculo
+
+  POST http://localhost:3001/api/vehicles [201 Created, 578 B, 3 ms]
+  Pass  ADMIN cria veiculo com 201
+  Pass  veiculo criado fica AVAILABLE
+
+Sub-folder ADMIN cria veiculo com campo extra
+
+  POST http://localhost:3001/api/vehicles [400 Bad Request, 502 B, 789 us]
+  Pass  campo extra devolve 400
+
+Sub-folder ADMIN atualiza veiculo
+
+  PUT http://localhost:3001/api/vehicles/6 [200 OK, 578 B, 6 ms]
+  Pass  ADMIN atualiza veiculo com 200
+  Pass  modelo foi atualizado
+
+Sub-folder ADMIN carrega foto
+
+  POST http://localhost:3001/api/vehicles/6/photo [200 OK, 633 B, 7 ms]
+  Pass  upload de foto devolve 200
+  Pass  photoUrl fica preenchido
+
+Folder 04 Rentals
+Sub-folder Aluguer com datas invalidas
+
+  POST http://localhost:3001/api/vehicles/6/rentals [400 Bad Request, 522 B, 666 us]
+  Pass  datas invalidas devolvem 400
+
+Sub-folder Aluguer sem token
+
+  POST http://localhost:3001/api/vehicles/6/rentals [401 Unauthorized, 505 B, 654 us]
+  Pass  aluguer sem token devolve 401
+
+Sub-folder USER cria aluguer
+
+  POST http://localhost:3001/api/vehicles/6/rentals [201 Created, 592 B, 12 ms]
+  Pass  aluguer devolve 201
+  Pass  aluguer fica ACTIVE e userId vem do token
+
+Sub-folder Aluguer de veiculo ja alugado
+
+  POST http://localhost:3001/api/vehicles/6/rentals [409 Conflict, 514 B, 2 ms]
+  Pass  segundo aluguer do mesmo veiculo devolve 409
+
+Sub-folder USER B nao ve aluguer alheio
+
+  GET http://localhost:3001/api/rentals/2 [404 Not Found, 489 B, 2 ms]
+  Pass  USER nao ve aluguer de outro e recebe 404
+
+Sub-folder USER B nao devolve aluguer alheio
+
+  POST http://localhost:3001/api/rentals/2/return [403 Forbidden, 508 B, 4 ms]
+  Pass  USER nao devolve aluguer de outro e recebe 403
+
+Sub-folder Dono consulta o seu aluguer
+
+  GET http://localhost:3001/api/rentals/2 [200 OK, 587 B, 1 ms]
+  Pass  dono consulta o aluguer com 200
+  Pass  aluguer consultado e o criado
+
+Sub-folder Dono devolve o veiculo
+
+  POST http://localhost:3001/api/rentals/2/return [200 OK, 612 B, 6 ms]
+  Pass  devolucao devolve 200
+  Pass  aluguer fica COMPLETED
+
+Sub-folder Devolver aluguer ja concluido
+
+  POST http://localhost:3001/api/rentals/2/return [409 Conflict, 494 B, 3 ms]
+  Pass  devolver outra vez devolve 409
+
+Folder 05 Authz
+Sub-folder USER nao lista eventos
+
+  GET http://localhost:3001/api/events [403 Forbidden, 501 B, 704 us]
+  Pass  USER em /api/events devolve 403
+
+Sub-folder Sem token nao lista alugueres
+
+  GET http://localhost:3001/api/rentals [401 Unauthorized, 505 B, 509 us]
+  Pass  listar alugueres sem token devolve 401
+
+Sub-folder ADMIN apaga veiculo com historico
+
+  DELETE http://localhost:3001/api/vehicles/6 [409 Conflict, 529 B, 3 ms]
+  Pass  apagar veiculo com historico devolve 409
+
+Folder 06 GraphQL
+Sub-folder Query vehicles publica
+
+  POST http://localhost:3001/graphql [200 OK, 670 B, 2 ms]
+  Pass  GraphQL query publica devolve 200
+  Pass  GraphQL devolve lista de veiculos
+
+Sub-folder Mutation sem token
+
+  POST http://localhost:3001/graphql [200 OK, 460 B, 961 us]
+  Pass  mutation sem token devolve erro GraphQL
+
+Sub-folder Mutation com USER
+
+  POST http://localhost:3001/graphql [200 OK, 443 B, 1 ms]
+  Pass  USER em mutation GraphQL recebe FORBIDDEN
+
+Sub-folder Mutation ADMIN cria veiculo
+
+  POST http://localhost:3001/graphql [200 OK, 349 B, 3 ms]
+  Pass  ADMIN cria veiculo por GraphQL
+
+Folder 07 Events
+Sub-folder ADMIN lista eventos pendentes
+
+  GET http://localhost:3001/api/events?page=1&limit=50 [200 OK, 991 B, 2 ms]
+  Pass  ADMIN lista eventos com 200
+  Pass  existe evento do aluguer criado
+
+Sub-folder Aguardar worker
+
+  GET http://localhost:3001/api/health [200 OK, 397 B, 1 ms]
+  Pass  API continua disponivel enquanto o worker processa
+
+Sub-folder ADMIN ve evento processado
+
+  GET http://localhost:3001/api/events?status=PROCESSED&page=1&limit=50 [200 OK, 1.01 KB, 3 ms]
+  Pass  ADMIN lista eventos processados com 200
+  Pass  worker marcou o evento do aluguer como PROCESSED
+
+----------------------------------------------------------------------
+|                         |            executed |             failed |
+--------------------------+---------------------+---------------------
+|              iterations |                   1 |                  0 |
+--------------------------+---------------------+---------------------
+|                requests |                  37 |                  0 |
+--------------------------+---------------------+---------------------
+|            test-scripts |                  37 |                  0 |
+--------------------------+---------------------+---------------------
+|      prerequest-scripts |                   1 |                  0 |
+--------------------------+---------------------+---------------------
+|              assertions |                  54 |                  0 |
+----------------------------------------------------------------------
+| total run duration: 4.6 s                                          |
+----------------------------------------------------------------------
+| total data received: 7.13 KB (approx)                              |
+----------------------------------------------------------------------
+| average response time: 9 ms [min: 509 us, max: 58 ms, s.d.: 17 ms] |
+----------------------------------------------------------------------

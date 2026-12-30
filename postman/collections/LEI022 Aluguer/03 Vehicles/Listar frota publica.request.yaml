@@ -1,0 +1,16 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/api/vehicles?page=1&limit=10'
+order: 1000
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('listagem publica devolve 200', () => pm.response.to.have.status(200));
+      pm.test('listagem e paginada', () => {
+        const body = pm.response.json();
+        pm.expect(body.data).to.be.an('array');
+        pm.expect(body.meta).to.include.keys('total', 'page', 'limit', 'totalPages');
+      });

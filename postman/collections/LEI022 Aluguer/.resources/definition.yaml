@@ -1,0 +1,17 @@
+$kind: collection
+name: LEI022 Aluguer
+description: |-
+  Testes da API de aluguer de carros: sucesso, erros, autenticação,
+  autorização, GraphQL e eventos assíncronos.
+variables:
+  - key: base_url
+    value: 'http://localhost:3000'
+  - key: graphql_url
+    value: 'http://localhost:3000/graphql'
+scripts:
+  - type: http:beforeRequest
+    language: text/javascript
+    code: |-
+      if (!pm.collectionVariables.get('runId')) {
+        pm.collectionVariables.set('runId', Date.now().toString());
+      }

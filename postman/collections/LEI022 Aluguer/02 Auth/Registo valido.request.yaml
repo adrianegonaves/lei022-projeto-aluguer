@@ -1,0 +1,29 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/api/auth/register'
+order: 2000
+auth:
+  type: noauth
+headers:
+  - key: Content-Type
+    value: 'application/json'
+body:
+  type: json
+  content: |-
+    {
+      "email": "teste.{{runId}}@rentacar.pt",
+      "password": "Teste123!"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('registo devolve 201', () => pm.response.to.have.status(201));
+      pm.test('registo devolve token e user sem hash', () => {
+        const body = pm.response.json();
+        pm.expect(body.token).to.be.a('string');
+        pm.expect(body.user.email).to.eql('teste.' + pm.collectionVariables.get('runId') + '@rentacar.pt');
+        pm.expect(body.user.role).to.eql('USER');
+        pm.expect(body.user).to.not.have.property('passwordHash');
+        pm.expect(body.user).to.not.have.property('password');
+      });

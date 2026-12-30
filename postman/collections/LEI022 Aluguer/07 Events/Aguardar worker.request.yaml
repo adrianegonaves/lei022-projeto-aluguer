@@ -1,0 +1,18 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/api/health'
+order: 2000
+auth:
+  type: noauth
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      const start = Date.now();
+      while (Date.now() - start < 4000) {}
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('API continua disponivel enquanto o worker processa', () => {
+        pm.response.to.have.status(200);
+      });

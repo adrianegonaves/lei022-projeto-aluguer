@@ -1,0 +1,53 @@
+=== CLI list ===
+npm warn Unknown env config "devdir". This will stop working in the next major version of npm.
+
+> lei022-aluguer-client@1.0.0 list
+> node --env-file=.env src/cli.js list
+
+#1 Toyota Yaris · AA-00-BB · RENTED · 35.50 €/dia
+#2 Volkswagen Golf · CC-11-DD · AVAILABLE · 49.00 €/dia
+#3 Nissan Qashqai · EE-22-FF · AVAILABLE · 68.00 €/dia
+#4 Seat Ibiza FR · TS1798622042664 · AVAILABLE · 42.50 €/dia
+#5 Kia Rio · GQ1798622042664 · AVAILABLE · 33.00 €/dia
+#6 Seat Ibiza FR · TS1798622063765 · AVAILABLE · 42.50 €/dia
+#7 Kia Rio · GQ1798622063765 · AVAILABLE · 33.00 €/dia
+
+=== CLI login ===
+npm warn Unknown env config "devdir". This will stop working in the next major version of npm.
+
+> lei022-aluguer-client@1.0.0 login
+> node --env-file=.env src/cli.js login adriane@rentacar.pt UserA123!
+
+Sessão iniciada: adriane@rentacar.pt (USER)
+
+=== CLI rent veiculo 2 ===
+npm warn Unknown env config "devdir". This will stop working in the next major version of npm.
+
+> lei022-aluguer-client@1.0.0 rent
+> node --env-file=.env src/cli.js rent 2 2026-12-30 2027-01-02
+
+Aluguer #4 criado. Total: 147.00 €
+
+=== CLI rent conflito ===
+npm warn Unknown env config "devdir". This will stop working in the next major version of npm.
+
+> lei022-aluguer-client@1.0.0 rent
+> node --env-file=.env src/cli.js rent 2 2026-12-30 2027-01-02
+
+Este veículo não está disponível para aluguer.
+
+=== CLI login invalido ===
+npm warn Unknown env config "devdir". This will stop working in the next major version of npm.
+
+> lei022-aluguer-client@1.0.0 login
+> node --env-file=.env src/cli.js login adriane@rentacar.pt errada123
+
+Credenciais inválidas.
+
+=== CLI API em baixo ===
+npm warn Unknown env config "devdir". This will stop working in the next major version of npm.
+
+> lei022-aluguer-client@1.0.0 list
+> node --env-file=.env src/cli.js list
+
+Não foi possível ligar à API.
