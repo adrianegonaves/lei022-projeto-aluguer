@@ -1,0 +1,24 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/api/vehicles/{{vehicleId}}/rentals'
+order: 1000
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{userToken}}'
+headers:
+  - key: Content-Type
+    value: 'application/json'
+body:
+  type: json
+  content: |-
+    {
+      "startDate": "2026-12-30T10:00:00.000Z",
+      "endDate": "2026-12-29T10:00:00.000Z"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('datas invalidas devolvem 400', () => pm.response.to.have.status(400));

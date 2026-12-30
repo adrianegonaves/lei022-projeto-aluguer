@@ -1,0 +1,19 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/api/events?page=1&limit=50'
+order: 1000
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{adminToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('ADMIN lista eventos com 200', () => pm.response.to.have.status(200));
+      pm.test('existe evento do aluguer criado', () => {
+        const rentalId = Number(pm.collectionVariables.get('rentalId'));
+        const found = pm.response.json().data.some((event) => event.rentalId === rentalId);
+        pm.expect(found).to.eql(true);
+      });

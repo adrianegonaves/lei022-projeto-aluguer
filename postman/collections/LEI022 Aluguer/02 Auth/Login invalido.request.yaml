@@ -1,0 +1,24 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/api/auth/login'
+order: 4000
+auth:
+  type: noauth
+headers:
+  - key: Content-Type
+    value: 'application/json'
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{user_email}}",
+      "password": "errada123"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('login invalido devolve 401', () => pm.response.to.have.status(401));
+      pm.test('nao revela se o email existe', () => {
+        pm.expect(pm.response.json().detail).to.eql('Credenciais inválidas.');
+      });

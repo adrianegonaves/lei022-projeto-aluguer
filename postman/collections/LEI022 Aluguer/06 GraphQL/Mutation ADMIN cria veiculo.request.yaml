@@ -1,0 +1,27 @@
+$kind: http-request
+method: POST
+url: '{{graphql_url}}'
+order: 4000
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{adminToken}}'
+headers:
+  - key: Content-Type
+    value: 'application/json'
+body:
+  type: json
+  content: |-
+    {
+      "query": "mutation { createVehicle(brand: \"Kia\", model: \"Rio\", plate: \"GQ{{runId}}\", year: 2022, category: ECONOMY, dailyRate: 33) { id plate status } }"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('ADMIN cria veiculo por GraphQL', () => {
+        const body = pm.response.json();
+        pm.expect(body.errors).to.eql(undefined);
+        pm.expect(body.data.createVehicle.status).to.eql('AVAILABLE');
+      });

@@ -1,0 +1,21 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/api/vehicles/{{vehicleId}}/rentals'
+order: 2000
+auth:
+  type: noauth
+headers:
+  - key: Content-Type
+    value: 'application/json'
+body:
+  type: json
+  content: |-
+    {
+      "startDate": "2026-12-30T10:00:00.000Z",
+      "endDate": "2027-01-02T10:00:00.000Z"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('aluguer sem token devolve 401', () => pm.response.to.have.status(401));

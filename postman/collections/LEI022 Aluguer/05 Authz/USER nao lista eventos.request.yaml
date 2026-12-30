@@ -1,0 +1,14 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/api/events'
+order: 1000
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{userToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('USER em /api/events devolve 403', () => pm.response.to.have.status(403));

@@ -1,0 +1,23 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/api/vehicles/{{vehicleId}}/photo'
+order: 7000
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{adminToken}}'
+body:
+  type: formdata
+  content:
+    - key: photo
+      type: file
+      src: postman/fixtures/vehicle-photo.jpg
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('upload de foto devolve 200', () => pm.response.to.have.status(200));
+      pm.test('photoUrl fica preenchido', () => {
+        pm.expect(pm.response.json().photoUrl).to.be.a('string');
+      });

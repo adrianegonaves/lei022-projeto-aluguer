@@ -1,0 +1,19 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/api/events?status=PROCESSED&page=1&limit=50'
+order: 3000
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{adminToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('ADMIN lista eventos processados com 200', () => pm.response.to.have.status(200));
+      pm.test('worker marcou o evento do aluguer como PROCESSED', () => {
+        const rentalId = Number(pm.collectionVariables.get('rentalId'));
+        const found = pm.response.json().data.some((event) => event.rentalId === rentalId && event.status === 'PROCESSED');
+        pm.expect(found).to.eql(true);
+      });

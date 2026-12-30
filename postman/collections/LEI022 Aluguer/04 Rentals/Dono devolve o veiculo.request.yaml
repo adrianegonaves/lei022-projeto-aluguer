@@ -1,0 +1,24 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/api/rentals/{{rentalId}}/return'
+order: 8000
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{userToken}}'
+headers:
+  - key: Content-Type
+    value: 'application/json'
+body:
+  type: json
+  content: |-
+    {}
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('devolucao devolve 200', () => pm.response.to.have.status(200));
+      pm.test('aluguer fica COMPLETED', () => {
+        pm.expect(pm.response.json().status).to.eql('COMPLETED');
+      });

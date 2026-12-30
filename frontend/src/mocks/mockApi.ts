@@ -8,7 +8,7 @@ const vehicles = structuredClone(vehiclesMock) as Paginated<Vehicle>;
 const rentals = structuredClone(rentalsMock) as Paginated<Rental>;
 const users: Array<User & { password: string }> = [
     { id: 1, email: "admin@rentacar.pt", password: "Admin123!", role: "ADMIN", createdAt: "2026-12-26T10:00:00.000Z" },
-    { id: 2, email: "alice@rentacar.pt", password: "UserA123!", role: "USER", createdAt: "2026-12-26T10:00:00.000Z" },
+    { id: 2, email: "adriane@rentacar.pt", password: "UserA123!", role: "USER", createdAt: "2026-12-26T10:00:00.000Z" },
     { id: 3, email: "bruno@rentacar.pt", password: "UserB123!", role: "USER", createdAt: "2026-12-26T10:00:00.000Z" },
 ];
 

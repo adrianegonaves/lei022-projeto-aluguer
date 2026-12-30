@@ -1,0 +1,39 @@
+name: Local
+values:
+  - key: base_url
+    value: 'http://localhost:3000'
+    enabled: true
+    type: default
+    description: URL base da API
+  - key: graphql_url
+    value: 'http://localhost:3000/graphql'
+    enabled: true
+    type: default
+    description: Endpoint GraphQL
+  - key: admin_email
+    value: admin@rentacar.pt
+    enabled: true
+    type: default
+  - key: admin_password
+    value: Admin123!
+    enabled: true
+    type: default
+    description: Conta de demonstração ADMIN
+  - key: user_email
+    value: adriane@rentacar.pt
+    enabled: true
+    type: default
+  - key: user_password
+    value: UserA123!
+    enabled: true
+    type: default
+    description: Conta de demonstração USER
+  - key: user_b_email
+    value: bruno@rentacar.pt
+    enabled: true
+    type: default
+  - key: user_b_password
+    value: UserB123!
+    enabled: true
+    type: default
+    description: Segunda conta de demonstração USER

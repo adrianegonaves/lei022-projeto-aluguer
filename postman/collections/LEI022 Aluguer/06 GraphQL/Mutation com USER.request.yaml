@@ -1,0 +1,27 @@
+$kind: http-request
+method: POST
+url: '{{graphql_url}}'
+order: 3000
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{userToken}}'
+headers:
+  - key: Content-Type
+    value: 'application/json'
+body:
+  type: json
+  content: |-
+    {
+      "query": "mutation { updateVehicleStatus(id: 1, status: MAINTENANCE) { id status } }"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('USER em mutation GraphQL recebe FORBIDDEN', () => {
+        const body = pm.response.json();
+        pm.expect(body.errors).to.be.an('array').that.is.not.empty;
+        pm.expect(body.errors[0].extensions.code).to.eql('FORBIDDEN');
+      });

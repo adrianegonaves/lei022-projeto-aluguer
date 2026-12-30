@@ -1,0 +1,19 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/api/auth/me'
+order: 9000
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{userToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('me autenticado devolve 200', () => pm.response.to.have.status(200));
+      pm.test('me nao devolve hash', () => {
+        const body = pm.response.json();
+        pm.expect(body.email).to.eql(pm.environment.get('user_email'));
+        pm.expect(body).to.not.have.property('passwordHash');
+      });

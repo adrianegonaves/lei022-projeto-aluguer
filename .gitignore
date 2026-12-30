@@ -16,3 +16,5 @@ build/
 coverage/
 *.log
 client/.session.json
+postman/skills/
+.postman/

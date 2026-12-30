@@ -1,0 +1,32 @@
+$kind: http-request
+method: PUT
+url: '{{base_url}}/api/vehicles/{{vehicleId}}'
+order: 6000
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{adminToken}}'
+headers:
+  - key: Content-Type
+    value: 'application/json'
+body:
+  type: json
+  content: |-
+    {
+      "brand": "Seat",
+      "model": "Ibiza FR",
+      "plate": "TS{{runId}}",
+      "year": 2023,
+      "category": "COMPACT",
+      "dailyRate": 42.5,
+      "status": "AVAILABLE"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('ADMIN atualiza veiculo com 200', () => pm.response.to.have.status(200));
+      pm.test('modelo foi atualizado', () => {
+        pm.expect(pm.response.json().model).to.eql('Ibiza FR');
+      });

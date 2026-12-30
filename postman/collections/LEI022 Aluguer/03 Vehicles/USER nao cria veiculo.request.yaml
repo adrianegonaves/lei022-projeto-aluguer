@@ -1,0 +1,28 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/api/vehicles'
+order: 3000
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{userToken}}'
+headers:
+  - key: Content-Type
+    value: 'application/json'
+body:
+  type: json
+  content: |-
+    {
+      "brand": "Ford",
+      "model": "Fiesta",
+      "plate": "UU-00-UU",
+      "year": 2022,
+      "category": "ECONOMY",
+      "dailyRate": 30
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('USER a criar veiculo devolve 403', () => pm.response.to.have.status(403));
